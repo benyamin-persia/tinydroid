@@ -87,7 +87,15 @@ public class Settings extends Activity {
         setContentView(root);
     }
     private static String size(long n) { return String.format(Locale.getDefault(), n < 10 << 20 ? "%.1f MB" : "%.0f MB", n / 1048576f); }
-    private void section(LinearLayout l, String s) { TextView t = text(s, 14, Browse.BLUE, "sans-serif-medium"); t.setPadding(dp(20), dp(16), dp(20), dp(4)); l.addView(t); }
+    /** Material 3 style: a label, then one rounded card holding the rows below it. */
+    private LinearLayout cur;
+    private void section(LinearLayout l, String s) {
+        TextView t = text(s, 14, Browse.BLUE, "sans-serif-medium"); t.setPadding(dp(28), dp(20), dp(28), dp(8)); l.addView(t);
+        GradientDrawable g = new GradientDrawable(); g.setColor(Browse.LIGHT); g.setCornerRadius(dp(24));
+        cur = new LinearLayout(this); cur.setOrientation(LinearLayout.VERTICAL); cur.setBackground(g); cur.setPadding(0, dp(6), 0, dp(6));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.setMargins(dp(12), 0, dp(12), 0);
+        l.addView(cur, p);
+    }
     private interface Is { boolean on(); }
     /** A line to tap: a circle for one of several, a square for on and off. */
     private void row(LinearLayout l, String name, String about, boolean one, Is is, Runnable set) {
@@ -116,7 +124,7 @@ public class Settings extends Activity {
         if (is != null) { marks.add(m::invalidate); r.addView(m, new LinearLayout.LayoutParams(dp(40), dp(40))); }
         r.setContentDescription(name);
         r.setOnClickListener(v -> { set.run(); for (Runnable q : marks) q.run(); });
-        l.addView(r);
+        (cur != null ? cur : l).addView(r);
     }
 
     /** Something that moves all the time at the same speed: whoever looks at it sees the difference. */
